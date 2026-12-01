@@ -1,0 +1,24 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Order {
+  id        String  @id @default(uuid()) @map("order_id")
+  amount    Decimal @map("order_amount") @db.Decimal(12, 2)
+  productId String  @default(uuid()) @map("order_productId")
+  quantity  Int     @map("order_quantity")
+  address   String  @map("order_address") @db.VarChar(255)
+
+  @@map("tb_orders")
+}
