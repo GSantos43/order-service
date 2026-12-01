@@ -1,9 +1,9 @@
-import { Order } from "../../generated/prisma/client.js";
+import { Prisma, type Order } from '../../generated/prisma/client.js';
 
-export class OrderEntity implements Order{
-    id: string;
-    amount: string;
-    productId: string;
-    quantity: number;
-    address: string;
+export class OrderEntity implements Order {
+  id: string;
+  amount: Prisma.Decimal;
+  productId: string;
+  quantity: number;
+  address: string;
 }

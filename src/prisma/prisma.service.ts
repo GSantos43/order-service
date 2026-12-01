@@ -9,7 +9,7 @@ export class PrismaService extends PrismaClient {
     const connectionString = configService.getOrThrow<string>('DATABASE_URL');
 
     super({
-      adapter: new PrismaPg({ connectionString }, { schema: 'stock' }),
+      adapter: new PrismaPg({ connectionString }, { schema: 'order' }),
     });
   }
 }

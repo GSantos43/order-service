@@ -1,12 +1,17 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { createObserveModule } from '@nestjs/observe';
-import { UserModule } from './user/user.module.js';
 import { OrderModule } from './order/order.module.js';
+import { PrismaService } from './prisma/prisma.service.js';
+import { OrderService } from './order/order.service.js';
+import { orderRepository } from './order/repository/order.repository.js';
+import { ConfigService } from '@nestjs/config';
+import { OrderController } from './order/order.controller.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
+@Global()
 @Module({
   imports: [
     ObserveModule.forRoot({
@@ -14,10 +19,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET,
       serviceId: 'microservice-project',
     }),
-    UserModule,
     OrderModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, OrderController],
+  providers: [AppService, PrismaService, OrderService, orderRepository, ConfigService],
+  exports: [ConfigService],
 })
 export class AppModule {}
