@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { CreateOrderDto } from '../dto/create-order.dto.js';
 import { OrderEntity } from '../entities/order.entity.js';
 import { UpdateOrderDto } from '../dto/update-order.dto.js';
@@ -8,17 +8,24 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 export class orderRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  logger = new Logger(orderRepository.name);
+
   async create(data: CreateOrderDto): Promise<OrderEntity> {
     return await this.prisma.order.create({
       data,
     });
   }
 
-  async findAll(): Promise<OrderEntity[]> {
-    const orders = await this.prisma.order.findMany();
+  async find(id?: string): Promise<OrderEntity[]> {
+    const orders = await this.prisma.order.findMany({
+      where: id ? { id } : undefined,
+    });
     if (!orders) {
       throw new NotFoundException('orders not found!');
     }
+
+    this.logger.verbose(`Order: `, orders)
+
     return orders;
   }
 

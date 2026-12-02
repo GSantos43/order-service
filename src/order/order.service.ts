@@ -12,8 +12,8 @@ export class OrderService {
     return this.orderRepository.create(data);
   }
 
-  findAll() {
-    return this.orderRepository.findAll();
+  find(id?: string) {
+    return this.orderRepository.find(id);
   }
   findOne(id: string) {
     return this.orderRepository.findOne(id);

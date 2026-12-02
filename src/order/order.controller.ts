@@ -1,20 +1,46 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Logger,
+} from '@nestjs/common';
 import { OrderService } from './order.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
+import { MessagePattern, Payload } from '@nestjs/microservices';
 
 @Controller('order')
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
+
+  logger = new Logger(OrderController.name);
 
   @Post()
   create(@Body() createOrderDto: CreateOrderDto) {
     return this.orderService.create(createOrderDto);
   }
 
+  @MessagePattern('order.create')
+  createFromGateway(@Payload() createOrderDto: CreateOrderDto) {
+    // console.log('mensagem recebida', createOrderDto);
+    this.logger.log('Order Created: ', createOrderDto);
+    return this.orderService.create(createOrderDto);
+  }
+
+  @MessagePattern('order.get')
+  getFromGateway(@Payload() payload: { id?: string }) {
+    this.logger.verbose(`Order(s) searching: `, payload?.id);
+    const order = this.orderService.find(payload?.id);
+    return order;
+  }
+
   @Get()
   findAll() {
-    return this.orderService.findAll();
+    return this.orderService.find();
   }
 
   @Get(':id')

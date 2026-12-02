@@ -1,6 +1,7 @@
-import { IsInt, IsString } from 'class-validator';
+import { IsDecimal, IsInt, IsString } from 'class-validator';
 
 export class CreateOrderDto {
+  @IsDecimal()
   amount: string;
 
   @IsString()
@@ -8,7 +9,7 @@ export class CreateOrderDto {
 
   @IsInt()
   quantity: number;
-  
+
   @IsString()
   address: string;
 }

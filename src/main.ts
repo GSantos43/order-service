@@ -1,30 +1,25 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module.js';
-import { ValidationPipe } from '@nestjs/common';
+import { AppModule } from './app.module.js';
+import { Transport, type MicroserviceOptions } from '@nestjs/microservices';
+import { Logger } from '@nestjs/common';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
-  });
+  const rabbitMQurl = process.env.RABBITMQ_URL as string;
 
-  app.enableCors({
-    origin: true,
-    methods: 'GET, POST, PATCH, PUT ,DELETE',
-    credentials: true,
-  })
+  const app = await NestFactory.createMicroservice<MicroserviceOptions>(
+    AppModule,
+    {
+      transport: Transport.RMQ,
+      options: {
+        urls: [rabbitMQurl],
+        queue: 'order_queue',
+        queueOptions: {
+          durable: true,
+        },
+      },
+    },
+  );
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      forbidNonWhitelisted: true,
-      stopAtFirstError: true,
-      whitelist: true
-    })
-  )
-
-  await app.listen(process.env.PORT ?? 3000);
-  const url = await app.getUrl();
-
-  console.log(`\n Servidor rodando em `, url)
+  await app.listen()
 }
 await bootstrap();
