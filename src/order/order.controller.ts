@@ -11,7 +11,12 @@ import {
 import { OrderService } from './order.service.js';
 import { CreateOrderDto } from './dto/create-order.dto.js';
 import { UpdateOrderDto } from './dto/update-order.dto.js';
-import { MessagePattern, Payload } from '@nestjs/microservices';
+import {
+  Ctx,
+  MessagePattern,
+  Payload,
+  RmqContext,
+} from '@nestjs/microservices';
 
 @Controller('order')
 export class OrderController {
@@ -25,10 +30,18 @@ export class OrderController {
   }
 
   @MessagePattern('order.create')
-  createFromGateway(@Payload() createOrderDto: CreateOrderDto) {
+  async createFromGateway(
+    @Payload() createOrderDto: CreateOrderDto,
+    @Ctx() context: RmqContext,
+  ) {
+    const channel = context.getChannelRef();
+    const originalMsg = context.getMessage();
+
     // console.log('mensagem recebida', createOrderDto);
     this.logger.log('Order Created: ', createOrderDto);
-    return this.orderService.create(createOrderDto);
+
+    await channel.ack(originalMsg);
+    await this.orderService.create(createOrderDto);
   }
 
   @MessagePattern('order.get')

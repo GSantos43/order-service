@@ -13,6 +13,7 @@ async function bootstrap() {
       options: {
         urls: [rabbitMQurl],
         queue: 'order_queue',
+        noAck: false,
         queueOptions: {
           durable: true,
         },
